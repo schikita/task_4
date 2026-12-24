@@ -1,0 +1,110 @@
+﻿@page
+@model Task_4.Pages.IndexModel
+@{
+    ViewData["Title"] = "RPS HMAC — Нетранзитивная игра";
+}
+
+<div class="container py-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+        <div>
+            <h1 class="h3 mb-1">Rock Sisors Paper (HMAC-SHA256)</h1>
+            <p class="text-muted mb-0">Честный выбор компьютера с проверкой коммита в браузере</p>
+        </div>
+        <div class="d-flex gap-2">
+            <button id="btn-new-round" type="button" class="btn btn-outline-secondary">Новый ход</button>
+            <button id="btn-toggle-settings" type="button" class="btn btn-outline-primary">Настройки ходов</button>
+        </div>
+    </div>
+
+    <!-- Блок текущего коммита -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-2">
+                <strong>Текущий раунд</strong>
+                <span id="round-status" class="badge bg-secondary">Ожидание</span>
+            </div>
+            <div class="row g-2 small text-break">
+                <div class="col-md-3"><strong>Round ID:</strong> <span id="round-id">—</span></div>
+                <div class="col-md-3"><strong>Nonce:</strong> <span id="round-nonce">—</span></div>
+                <div class="col-md-6"><strong>Moves Hash:</strong> <span id="round-moves-hash">—</span></div>
+                <div class="col-12"><strong>HMAC (commit):</strong> <code id="round-hmac">—</code></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Выбор хода -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <h2 class="h5 mb-3">Выберите ход</h2>
+            <div id="moves-board" class="d-flex flex-wrap gap-2"></div>
+        </div>
+    </div>
+
+    <!-- Результат раунда и проверка HMAC -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <h2 class="h5 mb-0">Результат и проверка честности</h2>
+                <div class="d-flex gap-2">
+                    <button id="btn-verify-proof" type="button" class="btn btn-sm btn-success" disabled>Проверить HMAC</button>
+                    <button id="btn-tamper-test" type="button" class="btn btn-sm btn-outline-danger" disabled>Симулировать подделку</button>
+                </div>
+            </div>
+
+            <div id="outcome-banner" class="alert alert-light border mb-3">
+                Сделайте ход, чтобы раскрыть ключ и проверить подпись.
+            </div>
+
+            <div id="proof-details" class="small text-break d-none">
+                <div><strong>Ход игрока:</strong> <span id="player-move">—</span></div>
+                <div><strong>Ход компьютера:</strong> <span id="computer-move">—</span></div>
+                <div><strong>Secret Key:</strong> <code id="proof-secret">—</code></div>
+                <div><strong>Moves Hash совпал:</strong> <span id="proof-moves-match">—</span></div>
+                <div><strong>HMAC валиден:</strong> <span id="proof-hmac-valid">—</span></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Панель настроек ходов с drag-and-drop -->
+    <section id="settings-panel" class="card mb-4 d-none">
+        <div class="card-body">
+            <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+                <div>
+                    <h2 class="h5 mb-0">Настройки ходов (нечётное N &ge; 3)</h2>
+                    <small class="text-muted">Перетаскивайте карточки мышью — порядок влияет на правила круга</small>
+                </div>
+                <div class="d-flex flex-wrap gap-2">
+                    <button id="btn-add-pair" type="button" class="btn btn-sm btn-outline-success">+2 хода</button>
+                    <button id="btn-remove-pair" type="button" class="btn btn-sm btn-outline-warning">-2 хода</button>
+                    <button id="btn-reset-moves" type="button" class="btn btn-sm btn-outline-secondary">Сбросить (3)</button>
+                </div>
+            </div>
+
+            <ul id="moves-sortable" class="list-group mb-3"></ul>
+
+            <div class="input-group">
+                <input id="new-move-input" type="text" class="form-control" placeholder="Добавить своё название хода..." />
+                <button id="btn-add-custom-move" type="button" class="btn btn-primary">Добавить</button>
+            </div>
+            <div id="settings-error" class="text-danger small mt-2"></div>
+        </div>
+    </section>
+
+    <!-- AI-помощник по правилам -->
+    <section class="card">
+        <div class="card-body">
+            <h2 class="h5 mb-2">AI-помощник по правилам</h2>
+            <div class="input-group mb-2">
+                <input id="assistant-question" type="text" class="form-control"
+                       placeholder="Например: Какой ход побеждает Osiris? или Какая стратегия лучшая?" />
+                <button id="btn-ask-assistant" type="button" class="btn btn-dark">Спросить</button>
+            </div>
+            <div id="assistant-meta" class="small text-muted mb-1"></div>
+            <div id="assistant-answer" class="p-3 bg-light rounded border small">Задайте вопрос о текущем наборе ходов.</div>
+        </div>
+    </section>
+</div>
+
+@section Scripts {
+    <script type="module" src="~/js/game.js" asp-append-version="true"></script>
+}
