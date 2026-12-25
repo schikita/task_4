@@ -224,6 +224,14 @@ async function runVerification(proof, computerMoveIndex, moves) {
         moves,
         proof
     );
+    if (result.error) {
+        if (els.proofMovesMatch) els.proofMovesMatch.textContent = "Ошибка проверки";
+        if (els.proofHmacValid) {
+            els.proofHmacValid.textContent = result.error;
+            els.proofHmacValid.className = "text-danger fw-bold";
+        }
+        return;
+    }
     if (els.proofMovesMatch) els.proofMovesMatch.textContent = result.movesMatchesProof ? "Да" : "Нет";
     if (els.proofHmacValid) {
         els.proofHmacValid.textContent = result.hmacValid ? "VALID" : "INVALID";
